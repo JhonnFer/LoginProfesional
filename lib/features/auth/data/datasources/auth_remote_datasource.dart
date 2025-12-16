@@ -54,11 +54,21 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     return user != null ? UserModel.fromSupabaseUser(user) : null;
   }
 
-  @override
-  Future<void> sendPasswordResetEmail(String email) async {
-    final redirectUrl = dotenv.env['RESET_PASSWORD_URL'] ?? 'http://localhost:3000/reset-password';
-    await _auth.resetPasswordForEmail(email, redirectTo: redirectUrl);
-  }
+ @override
+Future<void> sendPasswordResetEmail(String email) async {
+  // Si estás en desarrollo usa localhost, si no usa la env (Railway)
+  final redirectUrl = dotenv.env['RESET_PASSWORD_URL'] != null
+      ? dotenv.env['RESET_PASSWORD_URL']!
+      : 'http://localhost:3000';
+
+  await _auth.signInWithOtp(
+    email: email,
+    emailRedirectTo: redirectUrl, // Magic Link
+  );
+
+  print('Magic Link enviado a $email con redirect a $redirectUrl');
+}
+
 
   @override
   Future<void> updatePassword(String newPassword) async {
